@@ -1,0 +1,439 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaSense Smart Sip - 30-Sec Video Advertisement</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #090d10;
+      color: #ffffff;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+    .video-stage {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 9;
+      background: #0f292e;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(94, 234, 212, 0.2);
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.6s ease, transform 0.8s ease;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+    }
+    .scene.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+    @keyframes pulseRing {
+      0%, 100% { filter: drop-shadow(0 0 6px #5eead4); opacity: 0.7; }
+      50% { filter: drop-shadow(0 0 22px #5eead4); opacity: 1; }
+    }
+    .led-pulse {
+      animation: pulseRing 1.4s infinite ease-in-out;
+    }
+    @keyframes uvSweep {
+      0% { transform: translateY(-90px); opacity: 0.2; }
+      50% { transform: translateY(80px); opacity: 0.9; }
+      100% { transform: translateY(-90px); opacity: 0.2; }
+    }
+    .uv-beam {
+      animation: uvSweep 1.8s infinite ease-in-out;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .bottle-float {
+      animation: floatSlow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls & Info -->
+  <div class="w-full max-w-[900px] flex flex-wrap justify-between items-center gap-3 mb-4">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+      <span class="text-xs font-bold tracking-widest uppercase text-teal-300">30-Sec Commercial Preview • "The 3 PM Slump"</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="soundToggle" class="bg-white/10 hover:bg-white/15 text-xs font-semibold px-3.5 py-2 rounded-lg border border-white/10 transition flex items-center gap-2">
+        <i class="fa-solid fa-volume-high text-teal-300"></i>
+        <span>SFX &amp; Music: ON</span>
+      </button>
+      <button id="voiceToggle" class="bg-white/10 hover:bg-white/15 text-xs font-semibold px-3.5 py-2 rounded-lg border border-white/10 transition flex items-center gap-2">
+        <i class="fa-solid fa-microphone text-orange-400"></i>
+        <span>AI Voiceover: ON</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 16:9 Animated Video Stage -->
+  <div class="video-stage" id="videoStage">
+
+    <!-- Watermark Brand Tag -->
+    <div class="absolute top-5 left-6 z-30 flex items-center gap-2 bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+      <i class="fa-solid fa-droplet text-teal-300 text-xs"></i>
+      <span class="text-[11px] font-bold tracking-widest text-white">AQUASENSE</span>
+    </div>
+
+    <!-- Timer Badge -->
+    <div class="absolute top-5 right-6 z-30 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 font-mono text-xs text-teal-300">
+      <span id="timerDisplay">00:00</span> / 00:30
+    </div>
+
+    <!-- SCENE 1: 0:00 - 0:06 (The 3 PM Slump) -->
+    <div class="scene active" id="scene1" style="background: radial-gradient(circle at center, #3b1d14 0%, #18100d 100%);">
+      <div class="flex items-center gap-6 mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 text-3xl animate-bounce">
+          <i class="fa-solid fa-sun"></i>
+        </div>
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 text-3xl">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <div class="w-16 h-16 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 text-3xl">
+          <i class="fa-solid fa-battery-quarter"></i>
+        </div>
+      </div>
+      <span class="bg-orange-500 text-white text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-widest mb-3">
+        3:00 PM • Running on Empty?
+      </span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl text-center max-w-2xl leading-tight">
+        Traffic. Deadlines. <span class="text-orange-400">Scorching Heat.</span>
+      </h2>
+      <p class="text-stone-300 text-sm sm:text-base mt-3 text-center max-w-lg">
+        When life moves fast, drinking clean water is the first thing you forget.
+      </p>
+    </div>
+
+    <!-- SCENE 2: 0:06 - 0:14 (Product Reveal & Smart Glow Ring) -->
+    <div class="scene" id="scene2" style="background: linear-gradient(135deg, #0b2226 0%, #133c43 100%);">
+      <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-6 w-full max-w-3xl">
+        <div class="sm:col-span-5 flex justify-center">
+          <svg viewBox="0 0 180 360" class="w-36 sm:w-44 h-64 sm:h-72 bottle-float">
+            <rect x="58" y="15" width="64" height="34" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+            <!-- Glowing LED Ring -->
+            <rect x="53" y="49" width="74" height="10" rx="5" fill="#5eead4" class="led-pulse"/>
+            <path d="M58 59 L122 59 L132 94 L48 94 Z" fill="#112e34"/>
+            <rect x="46" y="92" width="88" height="245" rx="22" fill="#09191d" stroke="#5eead4" stroke-width="1.5"/>
+            <path d="M100 130 L108 142 A10 10 0 1 1 92 142 Z" fill="#5eead4" transform="translate(-10,0)"/>
+            <text x="90" y="225" fill="#ffffff" font-weight="700" font-size="13" letter-spacing="3.5" text-anchor="middle" transform="rotate(-90 90 225)">AQUASENSE</text>
+          </svg>
+        </div>
+        <div class="sm:col-span-7 text-center sm:text-left">
+          <span class="inline-block bg-teal-400/20 text-teal-300 border border-teal-400/40 text-xs font-bold px-3.5 py-1 rounded-full uppercase tracking-widest mb-3">
+            Hourly Smart Glow Reminders
+          </span>
+          <h2 class="font-display font-black text-3xl sm:text-4xl leading-tight">
+            Meet <span class="text-teal-300">AquaSense Smart Sip</span>
+          </h2>
+          <p class="text-slate-200 text-sm sm:text-base mt-3 leading-relaxed">
+            A gentle cyan LED pulse reminds you to take a sip every hour—keeping your mind sharp and energized all day.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: 0:14 - 0:22 (UV-C Sterilization & 24-Hr Cooling) -->
+    <div class="scene" id="scene3" style="background: linear-gradient(135deg, #071921 0%, #0e3a47 100%);">
+      <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-6 w-full max-w-3xl">
+        <div class="sm:col-span-7 text-center sm:text-left order-2 sm:order-1">
+          <div class="flex flex-wrap justify-center sm:justify-start gap-2 mb-3">
+            <span class="bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 text-xs font-bold px-3 py-1 rounded-full">
+              <i class="fa-solid fa-shield-virus mr-1"></i> 60-Sec UV-C Clean
+            </span>
+            <span class="bg-teal-400/20 text-teal-300 border border-teal-400/40 text-xs font-bold px-3 py-1 rounded-full">
+              <i class="fa-solid fa-snowflake mr-1"></i> 24-Hr Ice Cold
+            </span>
+          </div>
+          <h2 class="font-display font-black text-3xl sm:text-4xl leading-tight">
+            99.9% Germ-Free.<br><span class="text-cyan-300">Anywhere You Refill.</span>
+          </h2>
+          <p class="text-slate-200 text-sm sm:text-base mt-3 leading-relaxed">
+            Tap the cap to activate medical-grade UV-C light—purifying water in 60 seconds with zero plastic waste.
+          </p>
+        </div>
+        <div class="sm:col-span-5 flex justify-center order-1 sm:order-2">
+          <!-- Cutaway Bottle showing UV-C Light -->
+          <svg viewBox="0 0 180 360" class="w-36 sm:w-44 h-64 sm:h-72">
+            <rect x="58" y="15" width="64" height="34" rx="10" fill="#18181b" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="53" y="49" width="74" height="10" rx="5" fill="#38bdf8"/>
+            <path d="M58 59 L122 59 L132 94 L48 94 Z" fill="#0c2d3a"/>
+            <rect x="46" y="92" width="88" height="245" rx="22" fill="#08202b" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Water fill -->
+            <rect x="50" y="145" width="80" height="188" rx="18" fill="#0284c7" fill-opacity="0.35"/>
+            <!-- Animated UV-C Beam -->
+            <ellipse cx="90" cy="215" rx="34" ry="8" fill="#7dd3fc" class="uv-beam"/>
+            <text x="90" y="220" fill="#e0f2fe" font-weight="800" font-size="11" letter-spacing="2" text-anchor="middle">UV-C ACTIVE</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: 0:22 - 0:30 (Offer & Call to Action End Slate) -->
+    <div class="scene" id="scene4" style="background: radial-gradient(circle at top right, #164e58 0%, #0a1d21 100%);">
+      <span class="bg-orange-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-widest mb-3 shadow-lg">
+        India Launch Offer • Save 25%
+      </span>
+      <h2 class="font-display font-black text-3xl sm:text-5xl text-center leading-tight">
+        Don’t Just Drink. <span class="text-teal-300">Hydrate Smarter.</span>
+      </h2>
+
+      <div class="mt-5 bg-white text-slate-900 rounded-2xl px-7 py-4 flex flex-wrap items-center justify-center gap-6 shadow-2xl">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Special Price</p>
+          <div class="flex items-baseline gap-2">
+            <span class="font-display font-black text-3xl sm:text-4xl text-[#0f292e]">₹1,499</span>
+            <span class="text-sm line-through text-slate-400 font-bold">₹1,999</span>
+          </div>
+        </div>
+        <div class="h-10 w-px bg-slate-200 hidden sm:block"></div>
+        <div class="text-center sm:text-left">
+          <p class="font-extrabold text-sm text-[#0f292e]">www.aquasensesmart.in</p>
+          <p class="text-xs text-slate-600 font-medium">Use Code <span class="bg-teal-100 text-teal-900 font-bold px-1.5 py-0.5 rounded">SMART25</span> • Amazon &amp; Flipkart</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtitle / Voiceover Caption Bar -->
+    <div class="absolute bottom-4 inset-x-6 z-30 flex justify-center pointer-events-none">
+      <div id="subtitleBox" class="bg-black/75 backdrop-blur-md text-white text-xs sm:text-sm font-medium px-5 py-2.5 rounded-xl border border-white/15 text-center max-w-2xl shadow-lg">
+        Click <strong>Play 30s Ad</strong> below to watch with synchronized voiceover &amp; sound effects.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Playback Controls & Timeline -->
+  <div class="w-full max-w-[900px] mt-4 bg-[#121a1e] border border-white/10 rounded-2xl p-4">
+    <!-- Progress Bar -->
+    <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden cursor-pointer mb-4" id="progressTrack">
+      <div id="progressFill" class="h-full bg-gradient-to-r from-teal-400 to-orange-400 w-0 transition-all duration-100"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="playPauseBtn" class="bg-teal-400 hover:bg-teal-300 text-[#0f292e] font-bold text-sm px-5 py-2.5 rounded-xl flex items-center gap-2 transition shadow-lg">
+          <i class="fa-solid fa-play" id="playIcon"></i>
+          <span id="playLabel">Play 30s Ad</span>
+        </button>
+        <button id="restartBtn" class="bg-white/10 hover:bg-white/15 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Restart
+        </button>
+      </div>
+
+      <!-- Scene Jump Pills -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button onclick="jumpTo(0)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300">0:00 Hook</button>
+        <button onclick="jumpTo(6)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300">0:06 Reveal</button>
+        <button onclick="jumpTo(14)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300">0:14 UV-C Demo</button>
+        <button onclick="jumpTo(22)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300">0:22 Offer CTA</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Scene definitions matching the 30-second TV & Social Media Script
+    const scenes = [
+      {
+        id: 'scene1',
+        start: 0,
+        end: 6,
+        vo: "Traffic. Deadlines. Scorching heat. When life moves fast, drinking clean water is the first thing you forget.",
+        sfx: 'hook'
+      },
+      {
+        id: 'scene2',
+        start: 6,
+        end: 14,
+        vo: "Meet AquaSense Smart Sip—the smart bottle that reminds you when it’s time to hydrate.",
+        sfx: 'chime'
+      },
+      {
+        id: 'scene3',
+        start: 14,
+        end: 22,
+        vo: "With 60-second UV-C sterilization and 24-hour ice-cold insulation, every sip is 99.9% germ-free.",
+        sfx: 'uv'
+      },
+      {
+        id: 'scene4',
+        start: 22,
+        end: 30,
+        vo: "Don't just drink—hydrate smarter! Grab your AquaSense at an introductory 1,499 rupees today.",
+        sfx: 'cta'
+      }
+    ];
+
+    let elapsed = 0;
+    let isPlaying = false;
+    let intervalId = null;
+    let currentSceneIdx = -1;
+    let sfxEnabled = true;
+    let voiceEnabled = true;
+    let synth = null;
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playLabel = document.getElementById('playLabel');
+    const restartBtn = document.getElementById('restartBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const progressFill = document.getElementById('progressFill');
+    const subtitleBox = document.getElementById('subtitleBox');
+    const soundToggle = document.getElementById('soundToggle');
+    const voiceToggle = document.getElementById('voiceToggle');
+    const progressTrack = document.getElementById('progressTrack');
+
+    // Initialize Tone.js Synth for sound effects
+    async function initAudio() {
+      if (!synth && window.Tone) {
+        await Tone.start();
+        synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function playSceneSfx(type) {
+      if (!sfxEnabled || !synth) return;
+      const now = Tone.now();
+      if (type === 'hook') {
+        synth.triggerAttackRelease(["E3", "G3"], "8n", now);
+      } else if (type === 'chime') {
+        synth.triggerAttackRelease(["C5", "E5", "G5", "B5"], "4n", now);
+      } else if (type === 'uv') {
+        synth.triggerAttackRelease(["F4", "A4", "C5"], "8n", now);
+        synth.triggerAttackRelease(["G4", "B4", "D5"], "8n", now + 0.25);
+      } else if (type === 'cta') {
+        synth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "2n", now);
+      }
+    }
+
+    function speakVoiceover(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.04;
+      utterance.pitch = 1.02;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function updateStage() {
+      const secs = Math.min(30, Math.floor(elapsed));
+      timerDisplay.textContent = `00:${secs < 10 ? '0' + secs : secs}`;
+      progressFill.style.width = `${(elapsed / 30) * 100}%`;
+
+      const idx = scenes.findIndex(s => elapsed >= s.start && elapsed < s.end);
+      if (idx !== -1 && idx !== currentSceneIdx) {
+        currentSceneIdx = idx;
+        scenes.forEach((s, i) => {
+          document.getElementById(s.id).classList.toggle('active', i === idx);
+        });
+        subtitleBox.textContent = `🎙️ "${scenes[idx].vo}"`;
+        playSceneSfx(scenes[idx].sfx);
+        if (isPlaying) speakVoiceover(scenes[idx].vo);
+      }
+    }
+
+    async function startPlayback() {
+      await initAudio();
+      if (elapsed >= 30) {
+        elapsed = 0;
+        currentSceneIdx = -1;
+      }
+      isPlaying = true;
+      playIcon.className = 'fa-solid fa-pause';
+      playLabel.textContent = 'Pause';
+      updateStage();
+
+      intervalId = setInterval(() => {
+        elapsed += 0.1;
+        if (elapsed >= 30) {
+          elapsed = 30;
+          updateStage();
+          pausePlayback(true);
+        } else {
+          updateStage();
+        }
+      }, 100);
+    }
+
+    function pausePlayback(finished = false) {
+      isPlaying = false;
+      clearInterval(intervalId);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      playIcon.className = 'fa-solid fa-play';
+      playLabel.textContent = finished ? 'Replay Ad' : 'Resume';
+    }
+
+    function jumpTo(seconds) {
+      elapsed = seconds;
+      currentSceneIdx = -1;
+      updateStage();
+      if (isPlaying) {
+        clearInterval(intervalId);
+        startPlayback();
+      }
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      pausePlayback();
+      elapsed = 0;
+      currentSceneIdx = -1;
+      startPlayback();
+    });
+
+    progressTrack.addEventListener('click', (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      jumpTo(ratio * 30);
+    });
+
+    soundToggle.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      soundToggle.innerHTML = sfxEnabled
+        ? '<i class="fa-solid fa-volume-high text-teal-300"></i><span>SFX &amp; Music: ON</span>'
+        : '<i class="fa-solid fa-volume-xmark text-slate-400"></i><span>SFX &amp; Music: OFF</span>';
+    });
+
+    voiceToggle.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      voiceToggle.innerHTML = voiceEnabled
+        ? '<i class="fa-solid fa-microphone text-orange-400"></i><span>AI Voiceover: ON</span>'
+        : '<i class="fa-solid fa-microphone-slash text-slate-400"></i><span>AI Voiceover: OFF</span>';
+    });
+  </script>
+</body>
+</html>
